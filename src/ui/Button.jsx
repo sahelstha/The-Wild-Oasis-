@@ -47,3 +47,16 @@ const variations = {
     }
   `,
 };
+
+const Button = styled.button.attrs(
+  ({ variation = "primary", size = "medium" }) => ({ variation, size }),
+)`
+  border: none;
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--shadow-sm);
+
+  ${(props) => sizes[props.size]}
+  ${(props) => variations[props.variation]}
+`;
+
+export default Button;

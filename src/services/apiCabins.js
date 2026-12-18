@@ -11,21 +11,36 @@ export async function getCabins() {
   return data;
 }
 
-export async function createCabin(newCabin) {
-  // https://rbqfalkhitrvcitdazcv.supabase.co/storage/v1/object/public/cabin-images/cabin-002.jpg
+export async function createEditCabin(newCabin, id) {
+  console.log(newCabin, id);
+
+  const hasImagePath = newCabin.image?.startsWith?.(supabaseUrl);
+
   const imageName = `${Math.random()}-${newCabin.image.name}`.replaceAll(
     "/",
     "",
   );
 
-  const imagePath = `${supabaseUrl}/storage/v1/object/public/cabin-images/${imageName}`;
+  const imagePath = hasImagePath
+    ? newCabin.image
+    : `${supabaseUrl}/storage/v1/object/public/cabin-images/${imageName}`;
 
-  console.log("newCabin", newCabin);
+  let query = supabase.from("Cabins");
 
-  const { data, error } = await supabase
-    .from("Cabins")
-    .insert([{ ...newCabin, image: imagePath }])
-    .select();
+  // Create
+  if (!id) {
+    console.log("inside the create");
+    query = query.insert([{ ...newCabin, image: imagePath }]);
+  }
+
+  // Edit
+  if (id) {
+    console.log("inside the edit");
+    query = query.update({ ...newCabin, image: imagePath }).eq("id", id);
+  }
+
+  const { data, error } = await query.select().single();
+  console.log(data, error);
 
   if (error) {
     console.error(error);
